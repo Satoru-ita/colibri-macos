@@ -94,6 +94,7 @@ extension Workspace {
                    fm.fileExists(atPath:cfg.model+"/gguf.json") {
                     Picker("Qwen4 Metal · priorità",selection:Binding(get:{cfg.qwen4Priority ?? "energy"},set:{archive.prefs.qwen4Priority=$0})) {
                         Text("Minore energia per token").tag("energy")
+                        Text("Bilanciato").tag("balanced")
                         Text("Massima velocità").tag("speed")
                     }
                 }
