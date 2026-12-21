@@ -4,11 +4,11 @@ An independent SwiftUI client for [JustVugg/colibri](https://github.com/JustVugg
 
 ## Install
 
-Download the app ZIP and guides from [release 0.15.0](https://github.com/Satoru-ita/colibri-macos/releases/tag/v0.15.0). Requires Apple Silicon and macOS 26 or later. Tested on a Mac mini M4, 16 GB. Unzip the app, move it to Applications, then select or import a compatible model in **Modelli**. Download model weights separately. This community build uses an ad-hoc signature and has no Apple notarization. macOS may require approval in Privacy & Security.
+Download the app ZIP and guides from [release 0.15.1](https://github.com/Satoru-ita/colibri-macos/releases/tag/v0.15.1). Requires Apple Silicon and macOS 26 or later. Tested on a Mac mini M4, 16 GB. Unzip the app, move it to Applications, then select or import a compatible model in **Modelli**. Download model weights separately. This community build uses an ad-hoc signature and has no Apple notarization. macOS may require approval in Privacy & Security.
 
-## Build 0.15.0
+## Build 0.15.1
 
-Check out tag `v0.15.0` on an Apple Silicon Mac with Apple command-line developer tools, the macOS 26 SDK or newer, and Python 3. Download `colibri-0.14-build-inputs.tar.gz` and `SHA256SUMS.txt` from [release 0.14.0](https://github.com/Satoru-ita/colibri-macos/releases/tag/v0.14.0). From the checkout, verify the input archive and build in a fresh directory:
+Check out tag `v0.15.1` on an Apple Silicon Mac with Apple command-line developer tools, the macOS 26 SDK or newer, and Python 3. Download `colibri-0.14-build-inputs.tar.gz` and `SHA256SUMS.txt` from [release 0.14.0](https://github.com/Satoru-ita/colibri-macos/releases/tag/v0.14.0). From the checkout, verify the input archive and build in a fresh directory:
 
 ```sh
 grep 'colibri-0.14-build-inputs.tar.gz$' SHA256SUMS.txt | shasum -a 256 -c -

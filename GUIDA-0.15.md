@@ -1,4 +1,4 @@
-# Colibri per macOS 0.15.0 · build 16
+# Colibri per macOS 0.15.1 · build 17
 
 Seleziona il GGUF Qwen4 importato in **Modelli**, attiva Metal e la calibrazione automatica in **Risorse**, poi avvia il motore. La prima misura richiede alcuni minuti. In **Monitor** puoi seguirne l’avanzamento.
 
@@ -9,3 +9,5 @@ Seleziona il GGUF Qwen4 importato in **Modelli**, attiva Metal e la calibrazione
 La calibrazione confronta separatamente lettura seriale, letture sovrapposte e prelettura degli esperti. Prova ognuna due volte su un prompt lungo e seleziona il minor tempo mediano al primo token. Il motore controlla la RAM disponibile prima di allocare il buffer. La prelettura può vincere solo se è entrata in funzione in entrambe le prove. Le 18 prove di generazione usano un prompt breve e 160 token ciascuna.
 
 Ferma il motore prima di cambiare priorità e riavvialo per riusare le misure salvate per Mac e modello. Il pulsante **Autocalibrazione** forza nuove misure. Una modifica al binario, al modello o alla configurazione della cache avvia una nuova calibrazione. [Patch di Michele](https://github.com/JustVugg/colibri/pull/3496)
+
+Prompt di calibrazione: [MichelePiperno · 2,714 tokens](https://github.com/JustVugg/colibri/pull/3496).

@@ -1,4 +1,4 @@
-# Colibri for macOS 0.15.0 · build 16
+# Colibri for macOS 0.15.1 · build 17
 
 Select the imported Qwen4 GGUF in **Modelli**, enable Metal and automatic calibration in **Risorse**, then start the engine. The first calibration takes several minutes. Follow its progress in **Monitor**.
 
@@ -9,3 +9,5 @@ Select the imported Qwen4 GGUF in **Modelli**, enable Metal and automatic calibr
 Separately, calibration tests serial expert reads, overlapping reads and optional read-ahead twice each on a longer prompt. It chooses the lowest median native time to first token. The engine checks available RAM before allocating the read-ahead buffer. Read-ahead is eligible only when it actually ran in both trials. The 18 decode trials use a shorter prompt and 160 generated tokens each.
 
 Stop the engine before changing priority; restart to reuse saved measurements for this Mac and model. **Autocalibrazione** refreshes them. A changed binary, model or cache configuration triggers fresh measurements. See [Michele’s prefill patch](https://github.com/JustVugg/colibri/pull/3496).
+
+Calibration prompt: [MichelePiperno · 2,714 tokens](https://github.com/JustVugg/colibri/pull/3496).

@@ -131,7 +131,9 @@ def select(engine, model, cap, env, force=False):
     pattern = re.sub(r'-\d{5}-of-(\d{5})\.gguf$', r'-?????-of-\1.gguf', shard.name)
     files = [engine, model/'config.json', model/'gguf.json', *sorted(shard.parent.glob(pattern))]
     stamp = [(str(p.resolve()),p.stat().st_size,p.stat().st_mtime_ns) for p in files]
-    key = hashlib.sha256(json.dumps([3,stamp,cap,env.get('OMP_NUM_THREADS'),env.get('Q38_MTP')]).encode()).hexdigest()[:24]
+    long_prompt = Path(__file__).with_name("prompt-2714-tokens.txt")
+    prompt_digest = hashlib.sha256(long_prompt.read_bytes()).hexdigest()
+    key = hashlib.sha256(json.dumps([4,prompt_digest,stamp,cap,env.get('OMP_NUM_THREADS'),env.get('Q38_MTP')]).encode()).hexdigest()[:24]
     dest = root/('qwen4-metal-'+key+'.json')
     policy = env.get('COLIBRI_Q4_PRIORITY', 'energy')
     rows = []
@@ -155,9 +157,6 @@ def select(engine, model, cap, env, force=False):
         with tempfile.TemporaryDirectory() as tmp:
             prompt = Path(tmp)/'prompt.txt'
             prompt.write_text('<|im_start|>user\nDescribe how rain forms and explain the water cycle in detail.<|im_end|>\n<|im_start|>assistant\n')
-            long_prompt = Path(tmp)/'prefill.txt'
-            long_prompt.write_text('The river carries water from the hills to the sea. ' * 128
-                                   + '\nSummarize the passage in one sentence.')
             prefill = []
             for mode in PREFILL_ORDER:
                 print('Misura prelettura Qwen4 ·', mode, flush=True)
@@ -175,7 +174,7 @@ def select(engine, model, cap, env, force=False):
             raise RuntimeError('il testo generato varia fra le prove')
         root.mkdir(parents=True,exist_ok=True)
         with tempfile.NamedTemporaryFile(mode='w',dir=root,delete=False) as f:
-            json.dump(dict(model=str(model),cap=cap,trials=rows,prefill=prefill),f)
+            json.dump(dict(model=str(model),cap=cap,prompt_sha256=prompt_digest,trials=rows,prefill=prefill),f)
         os.replace(f.name,dest)
     else:
         print('Profilo Qwen4 Metal recuperato',flush=True)
