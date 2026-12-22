@@ -862,6 +862,9 @@ def env_for_engine(a, arch, plan=None):
             env["K3_CUDA"] = "0"
         elif env.get("COLI_CUDA") == "1" and "K3_CUDA" not in explicit_env:
             env["K3_CUDA"] = "1"
+    if arch == "qwen38" and os.path.basename(engine_for(a.model)) == "qwen4-metal":
+        # This build's Metal attention kernels consume float32 K/V buffers.
+        env["Q38_KV"] = "f32"
     return env
 
 def dsv4_cuda_available(model=None):

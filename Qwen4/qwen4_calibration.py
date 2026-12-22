@@ -34,7 +34,7 @@ def prefill_env(mode):
 
 def policy_env(mode):
     keep, poll = POLICIES[mode]
-    return dict(COLIBRI_Q4_KEEPALIVE=str(int(keep > 0)), Q38_METAL_POLL_US=str(poll),
+    return dict(Q38_METAL_KEEPALIVE_MS=str(keep), Q38_METAL_POLL_US=str(poll),
                 Q38_METAL_POLL_STEP_US='25')
 
 
