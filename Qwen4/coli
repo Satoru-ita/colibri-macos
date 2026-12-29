@@ -863,8 +863,8 @@ def env_for_engine(a, arch, plan=None):
         elif env.get("COLI_CUDA") == "1" and "K3_CUDA" not in explicit_env:
             env["K3_CUDA"] = "1"
     if arch == "qwen38" and os.path.basename(engine_for(a.model)) == "qwen4-metal":
-        # This build's Metal attention kernels consume float32 K/V buffers.
-        env["Q38_KV"] = "f32"
+        # Upstream #3389 routes half-precision K/V attention through the CPU.
+        env["Q38_KV"] = "f16"
     return env
 
 def dsv4_cuda_available(model=None):
@@ -4143,9 +4143,16 @@ def cmd_web(a):
     if calibration in ("auto","force") and os.path.basename(engine_for(a.model)) == "qwen4-metal":
         from openai_server import cap_for_arch
         from qwen4_calibration import select, policy_env
+        from qwen4_capacity import select_capacity
+        env = _serve_engine_env(a,"qwen38")
+        cap = cap_for_arch("qwen38",a.cap,env,model=a.model)
+        if a.cap is None:
+            try:
+                cap = select_capacity(a.model, engine_for(a.model), cap, a.ctx, env, calibration=="force")
+            except (OSError, RuntimeError, ValueError, KeyError, subprocess.SubprocessError) as exc:
+                sys.exit(f"Calibrazione cache Qwen4 interrotta: {exc}")
+            a.cap = cap
         try:
-            env = _serve_engine_env(a,"qwen38")
-            cap = cap_for_arch("qwen38",a.cap,env,model=a.model)
             settings = select(engine_for(a.model),a.model,cap,env,calibration=="force")
         except (RuntimeError,OSError,ValueError,KeyError,subprocess.SubprocessError) as exc:
             print("Profilo Qwen4 Metal standard:",exc,flush=True)

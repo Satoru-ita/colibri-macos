@@ -92,6 +92,9 @@ extension Workspace {
                    let config = try? JSONSerialization.jsonObject(with:data) as? [String:Any],
                    ["qwen4_moe_text","qwen4_moe"].contains(config["model_type"] as? String ?? ""),
                    fm.fileExists(atPath:cfg.model+"/gguf.json") {
+                    if let cap = engine.output.components(separatedBy:"\n").last(where:{$0.hasPrefix("Cache esperti Qwen4 ")}) {
+                        Text(cap)
+                    }
                     Picker("Qwen4 Metal · priorità",selection:Binding(get:{cfg.qwen4Priority ?? "energy"},set:{archive.prefs.qwen4Priority=$0})) {
                         Text("Minore energia per token").tag("energy")
                         Text("Bilanciato").tag("balanced")
