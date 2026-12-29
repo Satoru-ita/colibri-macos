@@ -1,0 +1,52 @@
+name: Track Colibri main
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+concurrency: upstream-engine-sync
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Propose the latest upstream engine
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init -q "$RUNNER_TEMP/upstream"
+          upstream="$RUNNER_TEMP/upstream"
+          url=https://github.com/JustVugg/colibri.git
+          git -C "$upstream" fetch --filter=blob:none "$url" refs/heads/main
+          head=$(git -C "$upstream" rev-parse FETCH_HEAD)
+          base=$(cat engine-revision.txt)
+          if [[ "$head" == "$base" ]]; then exit 0; fi
+          git -C "$upstream" fetch --filter=blob:none "$url" "$base"
+          if git -C "$upstream" merge-base --is-ancestor "$head" "$base"; then
+            echo "Upstream main has not yet passed the packaged revision."
+            exit 0
+          fi
+          branch="automation/engine-${head:0:12}"
+          pr=$(gh pr list --state all --head "$branch" --base main --json number --jq '.[0].number // empty')
+          if [[ -z "$pr" ]]; then
+            if ! git ls-remote --exit-code origin "refs/heads/$branch" >/dev/null; then
+              git switch -c "$branch"
+              echo "$head" > engine-revision.txt
+              git add engine-revision.txt
+              git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Update Colibri engine to ${head:0:12}"
+              git push origin "$branch"
+            fi
+            gh pr create --base main --head "$branch" --title "Update Colibri engine to ${head:0:12}" --body "Upstream changes: https://github.com/JustVugg/colibri/compare/$base...$head"
+          elif [[ "$(gh pr view "$pr" --json state --jq .state)" != OPEN ]]; then
+            exit 0
+          fi
+          # Bot-created PRs do not trigger pull_request workflows automatically.
+          runs=$(gh run list --workflow engine-ci.yml --branch "$branch" --event workflow_dispatch --limit 1 --json databaseId --jq length)
+          if [[ "$runs" == 0 ]]; then gh workflow run engine-ci.yml --ref "$branch"; fi

@@ -25,3 +25,9 @@ The app retains its SwiftUI controls, calibration, gateway and other bundled eng
 See the [Apple M4 comparison with 0.15.1](benchmarks/0.16.0/README.md) for the native-engine measurements.
 
 For Qwen4 wait profiles and automatic expert read-ahead, see the [English guide](GUIDE-0.16.en.md) or the [Italian guide](GUIDA-0.16.md). Open issues about the SwiftUI client in this repository.
+
+## Engine updates and release notices
+
+GitHub Actions checks JustVugg/colibri main every six hours. Each new upstream revision gets a reviewable PR changing engine-revision.txt. The scheduled job explicitly dispatches the macOS build and tests on the proposed branch. Maintainers can run either workflow from the Actions tab. Repository Actions settings must allow GitHub Actions to create pull requests. The CI builds both pinned Metal engines and the SwiftUI app, verifies its signature, exercises the bundled gateway CLI and tests the release-notice filter. GPU inference on a physical Mac remains a release check.
+
+After testing the release candidate on hardware, publish a stable release as Latest, attach Colibri-X.Y.Z-arm64.zip, and include the exact HTML comment `<!-- colibri-macos-tested -->` in the release notes. Builds with the release checker query the public latest release on startup and daily while open. A newer tested release appears as a link below the installed version.

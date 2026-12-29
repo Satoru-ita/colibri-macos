@@ -36,6 +36,7 @@ struct Archive: Codable {
     var chats = [ThreadLog()]
 }
 struct Workspace: View {
+    @LocalState private var availableRelease: String?
     @StateObject var sessions = Sessions()
     @LocalState var studio = false
     @StateObject var engine = Runner()
@@ -210,6 +211,10 @@ struct Workspace: View {
                         Spacer()
                     }
                     Text("Versione "+appVersion).font(.caption).foregroundStyle(.secondary)
+                    if let version = availableRelease,
+                       let url = URL(string: "https://github.com/Satoru-ita/colibri-macos/releases/tag/v"+version) {
+                        Link("Disponibile la versione "+version, destination: url).font(.caption)
+                    }
                 }.padding()
             }
         } detail:{
@@ -251,6 +256,12 @@ struct Workspace: View {
                 archive.prefs.model = Sessions.project.appendingPathComponent("Models/qwen36-35b").path
                 start()
             } else {load()}
+        }
+        .task {
+            while !Task.isCancelled {
+                availableRelease = await PublishedRelease.latest(than: appVersion)
+                do { try await Task.sleep(for: .seconds(86_400)) } catch { return }
+            }
         }
         .onChange(of:cfg){_,_ in save()}
         .onReceive(NotificationCenter.default.publisher(for:NSApplication.willTerminateNotification)){_ in save(); sessions.stopAll(); engine.stop(); job.stop()}

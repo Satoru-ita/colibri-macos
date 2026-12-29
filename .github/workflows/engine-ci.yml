@@ -1,0 +1,27 @@
+name: macOS engine build and tests
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore pinned build inputs
+        run: |
+          curl -fLsS --retry 3 -o inputs.tgz https://github.com/Satoru-ita/colibri-macos/releases/download/v0.14.0/colibri-0.14-build-inputs.tar.gz
+          echo 'ea868f6c058a115ca092111b47aea634b4c77df0cb6e33c88f484f69571d5434  inputs.tgz' | shasum -a 256 -c -
+          tar -xzf inputs.tgz
+      - name: Build and verify signed app
+        run: bash build17.sh
+      - name: Test release filtering and bundled gateway
+        run: |
+          swiftc Sources/ReleaseCheck.swift Tests/ReleaseCheckTests.swift -o "$RUNNER_TEMP/release-tests"
+          "$RUNNER_TEMP/release-tests"
+          r="$PWD/Colibri 0.17.0.app/Contents/Resources"
+          cd "$r/engine"
+          "$r/python/bin/python3" -B coli serve --help
+          "$r/python/bin/python3" -B -c 'import qwen4_capacity, qwen4_calibration, openai_server'

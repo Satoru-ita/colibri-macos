@@ -1,6 +1,7 @@
 #!/bin/bash
 set -euo pipefail
-commit=b855f032e58fcc4dad865a1188f9d79944a2bf5c
+commit=$(cat engine-revision.txt)
+[[ "$commit" =~ ^[0-9a-f]{40}$ ]] || exit 1
 repo=${COLIBRI_UPSTREAM:-Lab/official-colibri}
 if [[ ! -d "$repo/.git" ]]; then
     git init -q "$repo"
